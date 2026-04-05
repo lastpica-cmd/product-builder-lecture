@@ -10,6 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initTheme();
   createParticles();
   loadHistory();
+  initPartnerForm();
 });
 
 // ===== Theme Management =====
@@ -371,4 +372,48 @@ function createConfetti() {
 
     setTimeout(() => confetti.remove(), 3000);
   }
+}
+
+// ===== Partnership Form =====
+function initPartnerForm() {
+  const form = document.getElementById('partnerForm');
+  const status = document.getElementById('formStatus');
+  const submitButton = document.getElementById('partnerSubmit');
+
+  if (!form || !status || !submitButton) {
+    return;
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    submitButton.disabled = true;
+    submitButton.textContent = 'Sending...';
+    status.textContent = 'Submitting your inquiry...';
+    status.className = 'form-status is-pending';
+
+    try {
+      const response = await fetch(form.action, {
+        method: form.method,
+        body: new FormData(form),
+        headers: {
+          Accept: 'application/json'
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error('Request failed');
+      }
+
+      form.reset();
+      status.textContent = 'Inquiry sent. Check your Formspree inbox for the submission.';
+      status.className = 'form-status is-success';
+    } catch (error) {
+      status.textContent = 'Submission failed. Please try again in a moment.';
+      status.className = 'form-status is-error';
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = 'Send Inquiry';
+    }
+  });
 }
